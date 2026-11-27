@@ -3,6 +3,40 @@
 # Changes #
 
 * @dev (????-??-??)
+
+* v5.1.0 (2026-11-26)
+  * Fixed multi-bit buses turning black with dark themes when selecting simulation color presets,
+    and replaced the preset buttons with a dropdown in Simulation Preferences(@friendsgamingyt611-sys).
+  * Fixed the Unified Header Bar not displaying or listing VHDL entities (@friendsgamingyt611-sys).
+  * Fixed the Int to FP component rounding some integers wider than 53 bits one step wrong when
+    converting them to 32 bit floats (@emincan2000).
+  * Drew the internal logic diagram of TTL 74161 (@Vadimatorik).
+  * Fixed the FP Round component turning values beyond the long range, infinities and NaN into
+    9.223372036854776E18 or 0 in its truncate and round modes (@emincan2000).
+  * Added missing cache instructions of the NIOS-V g CPU to be able to simulate the programs in the SOC environment (@BFH-ktt1).
+  * Drew the internal logic diagram of TTL 74365 (@Vadimatorik).
+  * Drew the internal logic diagram of TTL 74138 (@Vadimatorik).
+  * Drew the internal logic diagram of TTL 74266 (@Vadimatorik).
+  * Drew the internal logic diagram of TTL 74194 (@Vadimatorik).
+  * Drew the internal logic diagram of TTL 744017 (@Vadimatorik).
+  * Fixed the Exponentiator returning 1 or failing with an exception for exponents of 2^31 or more
+    when it is unsigned or wider than 32 bits (@emincan2000).
+  * Fixed the file browser reopening in the Windows Recent Items folder after creating a folder there
+    [#3211] (@LachlanMayes).
+  * Added a `--load-lib` command line option to load JAR and Logisim libraries at startup [#2966] (@DhruviiPatell).
+  * Add (v)hdl support for the floating point Absolute component (@zOnlyKroks)
+  * Drew the internal logic diagram of TTL 74123 (@Vadimatorik).
+  * Drew the internal logic diagram of TTL 7476 (@Vadimatorik).
+  * Drew the internal logic diagram of TTL 74390 (@Vadimatorik).
+  * Added a Window preference to open circuits at the last-used zoom instead of always fitting
+    them to the window [#3070] (@LachlanMayes).
+  * Drew the internal logic diagram of TTL 7493 (@Vadimatorik).
+  * Drew the internal logic diagram of TTL 74283 (@Vadimatorik).
+  * Drew the internal logic diagram of TTL 7447 (@Vadimatorik).
+  * Drew the internal logic diagram of TTL 7485 (@Vadimatorik).
+  * Fixed 8-bit floats turning some NaN values into infinity, and an assertion in the conversion that failed
+    whenever rounding carried into the exponent (@emincan2000).
+  * Drew the internal logic diagram of TTL 7487 (@Vadimatorik).
   * Added an optional Unified Header Bar component, which could be toggled via Window Preferences [#3166] (@friendsgamingyt611-sys).
   * Preserved look-and-feel UI fonts when the Application font is Default [#3162] (@mvanhorn).
   * Sped up simulation by running a queued component once per step and caching which of its ports are connected
