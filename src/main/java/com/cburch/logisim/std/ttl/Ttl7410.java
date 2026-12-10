@@ -49,7 +49,7 @@ public class Ttl7410 extends AbstractTtlGate {
     super.paintBase(painter, false, false);
     final var g = painter.getGraphics();
     final var LineOffset =
-        ((!isAND) & (AppPreferences.GATE_SHAPE.get().equals(AppPreferences.SHAPE_SHAPED))) ? -4 : 0;
+        ((!isAND) && (AppPreferences.GATE_SHAPE.get().equals(AppPreferences.SHAPE_SHAPED))) ? -4 : 0;
     if (isAND) {
       Drawgates.paintAnd(g, x + 45, y + 20, 10, 10, inverted);
       Drawgates.paintAnd(g, x + 125, y + 20, 10, 10, inverted);

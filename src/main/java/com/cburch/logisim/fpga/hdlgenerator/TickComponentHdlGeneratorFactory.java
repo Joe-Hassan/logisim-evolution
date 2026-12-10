@@ -38,7 +38,7 @@ public class TickComponentHdlGeneratorFactory extends AbstractHdlGeneratorFactor
     final var reloadValueAcc = ((double) fpgaClockFrequency) / tickFrequency;
     var reloadValue = (long) reloadValueAcc;
     var nrOfBits = 0;
-    if ((reloadValue > 0x7FFFFFFFL) | (reloadValue < 0)) reloadValue = 0x7FFFFFFFL;
+    if ((reloadValue > 0x7FFFFFFFL) || (reloadValue < 0)) reloadValue = 0x7FFFFFFFL;
     var calcValue = reloadValue;
     while (calcValue != 0) {
       nrOfBits++;

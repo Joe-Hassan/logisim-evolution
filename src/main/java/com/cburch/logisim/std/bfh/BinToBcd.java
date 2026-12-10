@@ -93,8 +93,8 @@ public class BinToBcd extends InstanceFactory {
   public void propagate(InstanceState state) {
     int binValue =
         (state.getPortValue(BINin).isFullyDefined()
-                & !state.getPortValue(BINin).isUnknown()
-                & !state.getPortValue(BINin).isErrorValue()
+                && !state.getPortValue(BINin).isUnknown()
+                && !state.getPortValue(BINin).isErrorValue()
             ? (int) state.getPortValue(BINin).toLongValue()
             : -1);
     final var nrOfBits = state.getAttributeValue(BinToBcd.ATTR_BinBits);
