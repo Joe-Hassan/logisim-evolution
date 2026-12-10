@@ -188,12 +188,19 @@ public final class Value {
       value = -value;
     }
 
+    value = checkWidth(t, cleaned, radix, w, value);
+
+    unknown &= ((1L << w) - 1);
+    return create(w, 0, unknown, value);
+  }
+
+  /** Checks that a parsed log-string value fits in {@code w} bits; returns it masked for signed decimal. */
+  private static long checkWidth(String t, String cleaned, int radix, int w, long value) throws Exception {
     // Check bit width - for signed values, check the range instead of bit shift
     if (w == 64) {
       if (((value & 0x7FFFFFFFFFFFFFFFL) >> (w - 1)) != 0) {
         int actualBits = 64 - Long.numberOfLeadingZeros(value & 0x7FFFFFFFFFFFFFFFL);
-        throw new Exception("Too many bits in \"" + t + "\" expected " + w + " bit" + (w != 1 ? "s" : "")
-            + (actualBits > 0 ? " did you mean [" + actualBits + "]?" : ""));
+        throw tooManyBits(t, w, actualBits, "");
       }
     } else {
       // For signed decimal, check if value fits in w-bit signed range
@@ -204,8 +211,7 @@ public final class Value {
           // Calculate actual bits needed (for absolute value)
           long absValue = value < 0 ? -value : value;
           int actualBits = absValue == 0 ? 1 : 64 - Long.numberOfLeadingZeros(absValue) + 1; // +1 for sign bit
-          throw new Exception("Too many bits in \"" + t + "\" expected " + w + " bit" + (w != 1 ? "s" : "")
-              + (actualBits > 0 ? " did you mean [" + actualBits + "]?" : ""));
+          throw tooManyBits(t, w, actualBits, "");
         }
         // Mask to width for signed values (two's complement representation)
         long mask = (1L << w) - 1;
@@ -237,14 +243,17 @@ public final class Value {
             reminder = " Remember that 0o means octal and each octal digit is 3 bits";
           }
 
-          throw new Exception("Too many bits in \"" + t + "\" expected " + w + " bit" + (w != 1 ? "s" : "")
-              + (actualBits > 0 ? " did you mean [" + actualBits + "]?" : "") + reminder);
+          throw tooManyBits(t, w, actualBits, reminder);
         }
       }
     }
+    return value;
+  }
 
-    unknown &= ((1L << w) - 1);
-    return create(w, 0, unknown, value);
+  /** Builds the "Too many bits" error message used by {@link #checkWidth}. */
+  private static Exception tooManyBits(String t, int w, int actualBits, String reminder) {
+    return new Exception("Too many bits in \"" + t + "\" expected " + w + " bit" + (w != 1 ? "s" : "")
+        + (actualBits > 0 ? " did you mean [" + actualBits + "]?" : "") + reminder);
   }
 
   public static int radixOfLogString(BitWidth width, String t) {
