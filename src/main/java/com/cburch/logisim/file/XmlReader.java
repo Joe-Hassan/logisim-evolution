@@ -416,42 +416,7 @@ class XmlReader {
       }
 
       // first, load the sublibraries
-      final var libsToAddAfter = new HashSet<Library>();
-      final var baseLibsToEnable = new HashSet<String>();
-      final var libsLoaded = new HashSet<String>();
-      for (final var o : XmlIterator.forChildElements(elt, "lib")) {
-        final var lib = toLibrary(o, isHolyCrossFile, isEvolutionFile);
-        if (lib instanceof LoadedLibrary loadedLib) {
-          if (loadedLib.getBase() instanceof LogisimFile) {
-            libsToAddAfter.add(lib);
-            continue;
-          }
-        }
-        if (lib != null) {
-          file.addLibrary(lib);
-          libsLoaded.add(lib.getName());
-        }
-      }
-      // do a post-processing on the .circ libraries
-      for (final var logiLib : libsToAddAfter) {
-        // first cleanup step: remove unused libraries from loaded library
-        LibraryManager.removeUnusedLibraries(logiLib);
-        // second cleanup step: promote base libraries
-        baseLibsToEnable.addAll(LibraryManager.getUsedBaseLibraries(logiLib));
-      }
-      // promote the none visible base libraries to toplevel
-      final var builtinLibraries = LibraryManager.getBuildinNames((Loader) loader);
-      for (final var lib : libsToAddAfter) {
-        final var libName = lib.getName();
-        if (baseLibsToEnable.contains(libName) || !builtinLibraries.contains(libName)) {
-          baseLibsToEnable.remove(libName);
-        }
-      }
-      // remove the promoted base libraries from the loaded library and add them
-      for (final var newLib : libsToAddAfter) {
-        LibraryManager.removeBaseLibraries(newLib, baseLibsToEnable);
-        file.addLibrary(newLib);
-      }
+      loadLibraries(elt, isHolyCrossFile, isEvolutionFile);
 
       // second, create the circuits - empty for now - and the vhdl entities
       final var circuitsData = new ArrayList<CircuitData>();
@@ -509,6 +474,64 @@ class XmlReader {
       }
 
       // third, process the other child elements
+      processTopLevelElements(elt, isHolyCrossFile, isEvolutionFile);
+
+      // fourth, execute a transaction that initializes all the circuits
+      XmlCircuitReader builder;
+      builder = new XmlCircuitReader(this, circuitsData, isHolyCrossFile, isEvolutionFile);
+      builder.execute();
+    }
+
+    /**
+     * Loading phase 1: adds the {@code <lib>} libraries to the file. Libraries that are
+     * themselves .circ files are added last, after their unused and promoted base libraries
+     * have been cleaned up.
+     */
+    private void loadLibraries(Element elt, boolean isHolyCrossFile, boolean isEvolutionFile) {
+      final var libsToAddAfter = new HashSet<Library>();
+      final var baseLibsToEnable = new HashSet<String>();
+      final var libsLoaded = new HashSet<String>();
+      for (final var o : XmlIterator.forChildElements(elt, "lib")) {
+        final var lib = toLibrary(o, isHolyCrossFile, isEvolutionFile);
+        if (lib instanceof LoadedLibrary loadedLib) {
+          if (loadedLib.getBase() instanceof LogisimFile) {
+            libsToAddAfter.add(lib);
+            continue;
+          }
+        }
+        if (lib != null) {
+          file.addLibrary(lib);
+          libsLoaded.add(lib.getName());
+        }
+      }
+      // do a post-processing on the .circ libraries
+      for (final var logiLib : libsToAddAfter) {
+        // first cleanup step: remove unused libraries from loaded library
+        LibraryManager.removeUnusedLibraries(logiLib);
+        // second cleanup step: promote base libraries
+        baseLibsToEnable.addAll(LibraryManager.getUsedBaseLibraries(logiLib));
+      }
+      // promote the none visible base libraries to toplevel
+      final var builtinLibraries = LibraryManager.getBuildinNames((Loader) loader);
+      for (final var lib : libsToAddAfter) {
+        final var libName = lib.getName();
+        if (baseLibsToEnable.contains(libName) || !builtinLibraries.contains(libName)) {
+          baseLibsToEnable.remove(libName);
+        }
+      }
+      // remove the promoted base libraries from the loaded library and add them
+      for (final var newLib : libsToAddAfter) {
+        LibraryManager.removeBaseLibraries(newLib, baseLibsToEnable);
+        file.addLibrary(newLib);
+      }
+    }
+
+    /**
+     * Loading phase 3: applies the top-level elements other than circuits, VHDL entities and
+     * libraries (options, mouse mappings, toolbar, main circuit and messages).
+     */
+    private void processTopLevelElements(
+        Element elt, boolean isHolyCrossFile, boolean isEvolutionFile) {
       for (Element sub_elt : XmlIterator.forChildElements(elt)) {
         final var name = sub_elt.getTagName();
 
@@ -550,11 +573,6 @@ class XmlReader {
             throw new IllegalArgumentException("Invalid node in logisim file: " + name);
         }
       }
-
-      // fourth, execute a transaction that initializes all the circuits
-      XmlCircuitReader builder;
-      builder = new XmlCircuitReader(this, circuitsData, isHolyCrossFile, isEvolutionFile);
-      builder.execute();
     }
 
     Tool findTool(Library lib, String name) {
