@@ -93,6 +93,9 @@ public class Startup implements AWTEventListener {
 
   static final Logger logger = LoggerFactory.getLogger(Startup.class);
   private static Startup startupTemp = null;
+  // Option indexes of the unnamed-autosave dialog; must match the order of its options array.
+  private static final int AUTOSAVE_SAVE_AND_LOAD_OPTION = 1;
+  private static final int AUTOSAVE_DISCARD_OPTION = 2;
   private final ArrayList<File> filesToOpen = new ArrayList<>();
   private final HashMap<File, File> substitutions = new HashMap<>();
   private final ArrayList<File> filesToPrint = new ArrayList<>();
@@ -987,6 +990,92 @@ public class Startup implements AWTEventListener {
     }
   }
 
+  /**
+   * Finds the unnamed autosave files that Logisim left in {@code directory}.
+   *
+   * @return the matching files, or {@code null} if {@code directory} cannot be listed
+   */
+  static File[] findUnnamedAutosaves(File directory) {
+    return directory.listFiles(
+        new FilenameFilter() {
+          @Override
+          public boolean accept(File dir, String name) {
+            return name.startsWith(Loader.LOGISIM_UNNAMED_AUTOSAVE_PREFIX)
+                && name.endsWith(Loader.LOGISIM_UNNAMED_AUTOSAVE_SUFFIX);
+          }
+        });
+  }
+
+  /**
+   * Asks the user what to do with each unnamed autosave in {@code homeDirectory}: save it, save
+   * and open it, or discard it. Files chosen with "save and load" are queued in {@link
+   * #filesToOpen}.
+   */
+  private void recoverUnnamedAutosaves(File homeDirectory) {
+    // get list of all unnamed autosave files
+    final var autosaves = findUnnamedAutosaves(homeDirectory);
+
+    // Go over all autosaves to select what to do with each
+    for (final var autosave : autosaves) {
+      boolean retry = false;
+      do {
+        retry = false;
+        // Create a option dialog to decide what to do with the autosave
+        final var options = new String[] {
+            S.get("saveOption"),
+            S.get("saveAndLoadOption"),
+            S.get("discardOption")};
+        final var option = OptionPane.showOptionDialog(monitor,
+            String.format(S.get("contentHandleAutosave"), autosave.getName()),
+            S.get("titleHandleAutosave"),
+            JOptionPane.DEFAULT_OPTION,
+            JOptionPane.QUESTION_MESSAGE,
+            null,
+            options,
+            options[0]);
+        // If the dialog is closed, ignore this file this time
+        if (option == JOptionPane.CLOSED_OPTION) {
+          continue;
+        }
+        if (option == AUTOSAVE_DISCARD_OPTION) { // If delete was selected, delete it
+          autosave.delete();
+        } else { // Else first open a JFileChooser to select the save location
+          final var chooser = JFileChoosers.createAt(new File(System.getProperty("user.home")));
+          chooser.setFileFilter(Loader.LOGISIM_FILTER);
+          final var fileRes = chooser.showSaveDialog(monitor);
+          // If file selection is aborted prompt again
+          if (fileRes != JFileChooser.APPROVE_OPTION) {
+            retry = true;
+            continue;
+          }
+          // get the selected File, and check if it exists
+          final var file = chooser.getSelectedFile();
+          if (file.exists()) { // If it exists, ask if it should be overwritten
+            var confirm = OptionPane.showConfirmDialog(
+                monitor,
+                S.get("confirmOverwriteMessage"),
+                S.get("confirmOverwriteTitle"),
+                OptionPane.YES_NO_OPTION);
+            // If file shouldn't be overwritten prompt again
+            if (confirm != OptionPane.YES_OPTION) {
+              retry = true;
+              continue;
+            }
+            // If file should be overwritten, delete it to make sure moving works on all systems
+            file.delete();
+          }
+          if (!autosave.renameTo(file)) { // Check if rename works, if not prompt again
+            retry = true; // This should only fail on windows when moving to a different drive
+            continue;
+          }
+          if (option == AUTOSAVE_SAVE_AND_LOAD_OPTION) { // If save and load add the file to the loading queue after saving
+            filesToOpen.add(file);
+          }
+        }
+      } while (retry);
+    }
+  }
+
   public void run() {
     if (isTty) {
       var exitCode = TtyInterface.EXIT_FAILURE;
@@ -1086,76 +1175,7 @@ public class Startup implements AWTEventListener {
 
     // Check for unnamed autosaves here and allow to save them and/or open them again
     if (testVector == null && testCircPathInput == null) {
-      // get list of all unnamed autosave files
-      final var autosaves = new File(System.getProperty("user.home")).listFiles(
-            new FilenameFilter() {
-              @Override
-              public boolean accept(File dir, String name) {
-                return name.startsWith(Loader.LOGISIM_UNNAMED_AUTOSAVE_PREFIX)
-                    && name.endsWith(Loader.LOGISIM_UNNAMED_AUTOSAVE_SUFFIX);
-              }
-            }
-          );
-
-      // Go over all autosaves to select what to do with each
-      for (final var autosave : autosaves) {
-        boolean retry = false;
-        do {
-          retry = false;
-          // Create a option dialog to decide what to do with the autosave
-          final var options = new String[] {
-              S.get("saveOption"),
-              S.get("saveAndLoadOption"),
-              S.get("discardOption")};
-          final var option = OptionPane.showOptionDialog(monitor,
-              String.format(S.get("contentHandleAutosave"), autosave.getName()),
-              S.get("titleHandleAutosave"),
-              JOptionPane.DEFAULT_OPTION,
-              JOptionPane.QUESTION_MESSAGE,
-              null,
-              options,
-              options[0]);
-          // If the dialog is closed, ignore this file this time
-          if (option == JOptionPane.CLOSED_OPTION) {
-            continue;
-          }
-          if (option == 2) { // If delete was selected, delete it
-            autosave.delete();
-          } else { // Else first open a JFileChooser to select the save location
-            final var chooser = JFileChoosers.createAt(new File(System.getProperty("user.home")));
-            chooser.setFileFilter(Loader.LOGISIM_FILTER);
-            final var fileRes = chooser.showSaveDialog(monitor);
-            // If file selection is aborted prompt again
-            if (fileRes != JFileChooser.APPROVE_OPTION) {
-              retry = true;
-              continue;
-            }
-            // get the selected File, and check if it exists
-            final var file = chooser.getSelectedFile();
-            if (file.exists()) { // If it exists, ask if it should be overwritten
-              var confirm = OptionPane.showConfirmDialog(
-                  monitor,
-                  S.get("confirmOverwriteMessage"),
-                  S.get("confirmOverwriteTitle"),
-                  OptionPane.YES_NO_OPTION);
-              // If file shouldn't be overwritten prompt again
-              if (confirm != OptionPane.YES_OPTION) {
-                retry = true;
-                continue;
-              }
-              // If file should be overwritten, delete it to make sure moving works on all systems
-              file.delete();
-            }
-            if (!autosave.renameTo(file)) { // Check if rename works, if not prompt again
-              retry = true; // This should only fail on windows when moving to a different drive
-              continue;
-            }
-            if (option == 1) { // If save and load add the file to the loading queue after saving
-              filesToOpen.add(file);
-            }
-          }
-        } while (retry);
-      }
+      recoverUnnamedAutosaves(new File(System.getProperty("user.home")));
     }
 
     // load file
