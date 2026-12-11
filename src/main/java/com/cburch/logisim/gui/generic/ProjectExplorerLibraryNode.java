@@ -46,7 +46,7 @@ public class ProjectExplorerLibraryNode extends ProjectExplorerModel.Node<Librar
   private void buildChildren() {
     final var lib = getValue();
     if (lib != null) {
-      final var showLib = (showMouseTools & lib instanceof BaseLibrary) || !lib.isHidden();
+      final var showLib = (showMouseTools && lib instanceof BaseLibrary) || !lib.isHidden();
       if (showLib) {
         buildChildren(new ProjectExplorerToolNode(getModel(), null), lib.getTools(), 0);
         buildChildren(

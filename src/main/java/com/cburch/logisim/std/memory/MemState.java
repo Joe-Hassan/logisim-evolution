@@ -113,7 +113,7 @@ class MemState implements InstanceData, Cloneable, HexModelListener {
     int ystop = ystart + nrOfLines * (charHeight + 2);
     int xstart = xOffset + addrBlockSize;
     int xstop = xstart + dataBlockSize;
-    if ((x < xstart) | (x > xstop) | (y < ystart) | (y > ystop)) return -1;
+    if ((x < xstart) || (x > xstop) || (y < ystart) || (y > ystop)) return -1;
     x = x - xstart;
     y = y - ystart;
     int line = y / (charHeight + 2);

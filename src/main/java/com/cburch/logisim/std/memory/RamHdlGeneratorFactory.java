@@ -155,7 +155,7 @@ public class RamHdlGeneratorFactory extends AbstractHdlGeneratorFactory {
     final var be = attrs.getValue(RamAttributes.ATTR_ByteEnables);
     final var byteEnables = be != null && be.equals(RamAttributes.BUS_WITH_BYTEENABLES);
     final var syncRead = !attrs.getValue(Mem.ASYNC_READ);
-    final var readAfterWrite = attrs.containsAttribute(Mem.READ_ATTR) & attrs.getValue(Mem.READ_ATTR).equals(Mem.READAFTERWRITE);
+    final var readAfterWrite = attrs.containsAttribute(Mem.READ_ATTR) && attrs.getValue(Mem.READ_ATTR).equals(Mem.READAFTERWRITE);
     final var writeTick = (readAfterWrite) ? 0 : 2;
     if (Hdl.isVhdl()) {
       contents.empty().addVhdlKeywords().addRemarkBlock("The control signals are defined here");

@@ -92,7 +92,7 @@ public class ToplevelHdlGeneratorFactory extends AbstractHdlGeneratorFactory {
         }
       }
     }
-    requiresFPGAClock = hasScanningLedArray | hasScanningSevenSeg;
+    requiresFPGAClock = hasScanningLedArray || hasScanningSevenSeg;
     this.hasLedArray = hasLedArray;
     this.ledArrayTypesUsed = ledArrayTypesUsed;
     this.hasScanningSevenSeg = hasScanningSevenSeg;

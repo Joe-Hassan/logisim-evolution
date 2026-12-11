@@ -235,7 +235,7 @@ public class RV32imControlTransferInstructions implements AbstractExecutionUnitW
 
   @Override
   public boolean performedJump() {
-    return valid & jumped;
+    return valid && jumped;
   }
 
   @Override

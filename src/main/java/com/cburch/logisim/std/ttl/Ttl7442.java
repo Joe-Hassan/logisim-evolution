@@ -90,13 +90,13 @@ public class Ttl7442 extends AbstractTtlGate {
   @Override
   public void propagateTtl(InstanceState state) {
     int decode = -1;
-    if (!(state.getPortValue(13).isErrorValue() | state.getPortValue(13).isUnknown())) {
+    if (!(state.getPortValue(13).isErrorValue() || state.getPortValue(13).isUnknown())) {
       decode = state.getPortValue(13) == Value.TRUE ? 1 : 0;
-      if (!(state.getPortValue(12).isErrorValue() | state.getPortValue(12).isUnknown())) {
+      if (!(state.getPortValue(12).isErrorValue() || state.getPortValue(12).isUnknown())) {
         decode |= state.getPortValue(12) == Value.TRUE ? 2 : 0;
-        if (!(state.getPortValue(11).isErrorValue() | state.getPortValue(11).isUnknown())) {
+        if (!(state.getPortValue(11).isErrorValue() || state.getPortValue(11).isUnknown())) {
           decode |= state.getPortValue(11) == Value.TRUE ? 4 : 0;
-          if (!(state.getPortValue(10).isErrorValue() | state.getPortValue(10).isUnknown())) {
+          if (!(state.getPortValue(10).isErrorValue() || state.getPortValue(10).isUnknown())) {
             decode |= state.getPortValue(10) == Value.TRUE ? 8 : 0;
           } else decode = -1;
         } else decode = -1;
