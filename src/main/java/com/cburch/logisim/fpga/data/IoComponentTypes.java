@@ -179,9 +179,11 @@ public enum IoComponentTypes {
           final var col = id % nrOfColumns;
           return "Row_" + row + "_Col_" + col;
         }
+        break; // out-of-range LED-array pins use the generic pin label below
       default:
-        return (nrPins > 1) ? S.get("FpgaIoPins", id) : S.get("FpgaIoPin");
+        break;
     }
+    return (nrPins > 1) ? S.get("FpgaIoPins", id) : S.get("FpgaIoPin");
   }
 
   public static String getIoLabel(int nrPins, int id, IoComponentTypes comp) {
@@ -225,7 +227,6 @@ public enum IoComponentTypes {
       int nrOfColumns,
       int mapRotation,
       IoComponentTypes type) {
-    var hasDp = false;
     var part = 0f;
     var partX = 0f;
     var partY = 0f;
@@ -253,9 +254,8 @@ public enum IoComponentTypes {
           for (var h = 0; h < height; h++)
             partialMap[w][h] = (int) ((float) h / part);
         break;
-      case SevenSegment: hasDp = true;
-      case SevenSegmentNoDp:
-        final var indexes = getSevenSegmentDisplayArray(hasDp);
+      case SevenSegment, SevenSegmentNoDp:
+        final var indexes = getSevenSegmentDisplayArray(type == SevenSegment);
         switch (mapRotation) {
           case ROTATION_CCW_90, ROTATION_CW_90 -> {
             partX = (float) width / (float) 7;
@@ -403,7 +403,6 @@ public enum IoComponentTypes {
       int alpha,
       IoComponentTypes type) {
     g.setColor(new Color(col.getRed(), col.getGreen(), col.getBlue(), alpha));
-    var hasDp = false;
     var part = 0f;
     var boxWidth = 0;
     var boxHeight = 0;
@@ -445,9 +444,8 @@ public enum IoComponentTypes {
         final var bh = (int) ((float) (pinNr + 1) * part) - (int) ((float) pinNr * part);
         g.fillRect(x, by, width, bh);
         break;
-      case SevenSegment: hasDp = true;
-      case SevenSegmentNoDp:
-        final var indexes = getSevenSegmentDisplayArray(hasDp);
+      case SevenSegment, SevenSegmentNoDp:
+        final var indexes = getSevenSegmentDisplayArray(type == SevenSegment);
         switch (mapRotation) {
           case ROTATION_CCW_90, ROTATION_CW_90 -> {
             partX = (float) width / (float) 7;
