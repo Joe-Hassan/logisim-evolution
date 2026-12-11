@@ -473,7 +473,7 @@ public class TikZInfo implements Cloneable {
     void move(int dx, int dy);
   }
 
-  private class AbstratctTikZ implements DrawObject {
+  private abstract class AbstratctTikZ implements DrawObject {
     protected Point start;
     protected Point end;
     protected ArrayList<Point> points = new ArrayList<>();
@@ -484,6 +484,15 @@ public class TikZInfo implements Cloneable {
     protected boolean close;
 
     public AbstratctTikZ() {}
+
+    /** Copy constructor: copies the fields that every line and rectangle copy shares. */
+    protected AbstratctTikZ(AbstratctTikZ other) {
+      start = (Point) other.start.clone();
+      end = (Point) other.end.clone();
+      strokeWidth = other.strokeWidth;
+      color = other.color;
+      filled = other.filled;
+    }
 
     public AbstratctTikZ(int x1, int y1, int x2, int y2) {
       start = new Point(x1, y1);
@@ -528,9 +537,7 @@ public class TikZInfo implements Cloneable {
     }
 
     @Override
-    public DrawObject clone() {
-      return null;
-    }
+    public abstract DrawObject clone();
 
     @Override
     public void move(int dx, int dy) {
@@ -553,7 +560,12 @@ public class TikZInfo implements Cloneable {
 
   private class TikZLine extends AbstratctTikZ {
 
-    public TikZLine() {}
+    @SuppressWarnings("unchecked")
+    private TikZLine(TikZLine other) {
+      super(other);
+      points = (ArrayList<Point>) other.points.clone();
+      close = other.close;
+    }
 
     public TikZLine(int x1, int y1, int x2, int y2) {
       super(x1, y1, x2, y2);
@@ -740,18 +752,9 @@ public class TikZInfo implements Cloneable {
       ne.setAttribute("d", content.toString());
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public DrawObject clone() {
-      final var newIns = new TikZLine();
-      newIns.start = (Point) start.clone();
-      newIns.end = (Point) end.clone();
-      newIns.strokeWidth = strokeWidth;
-      newIns.color = color;
-      newIns.points = (ArrayList<Point>) points.clone();
-      newIns.filled = filled;
-      newIns.close = close;
-      return newIns;
+      return new TikZLine(this);
     }
   }
 
@@ -951,7 +954,11 @@ public class TikZInfo implements Cloneable {
   private class TikZRectangle extends AbstratctTikZ {
     Point2D rad;
 
-    public TikZRectangle() {}
+    private TikZRectangle(TikZRectangle other) {
+      super(other);
+      rad = (Point2D) other.rad.clone();
+      alpha = other.alpha;
+    }
 
     public TikZRectangle(
         int x1, int y1, int x2, int y2, int arcwidth, int archeight, boolean filled) {
@@ -973,15 +980,7 @@ public class TikZInfo implements Cloneable {
 
     @Override
     public DrawObject clone() {
-      final var newIns = new TikZRectangle();
-      newIns.start = (Point) start.clone();
-      newIns.end = (Point) end.clone();
-      newIns.strokeWidth = strokeWidth;
-      newIns.color = color;
-      newIns.filled = filled;
-      newIns.rad = (Point2D) rad.clone();
-      newIns.alpha = alpha;
-      return newIns;
+      return new TikZRectangle(this);
     }
 
     private static String quickPointTrim(double x, double y) {
