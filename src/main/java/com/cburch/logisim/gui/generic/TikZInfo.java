@@ -560,8 +560,6 @@ public class TikZInfo implements Cloneable {
 
   private class TikZLine extends AbstratctTikZ {
 
-    public TikZLine() {}
-
     @SuppressWarnings("unchecked")
     private TikZLine(TikZLine other) {
       super(other);
@@ -955,8 +953,6 @@ public class TikZInfo implements Cloneable {
 
   private class TikZRectangle extends AbstratctTikZ {
     Point2D rad;
-
-    public TikZRectangle() {}
 
     private TikZRectangle(TikZRectangle other) {
       super(other);
